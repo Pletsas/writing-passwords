@@ -1,0 +1,47 @@
+{
+  "entities": {
+    "Vault": {
+      "title": "Vault",
+      "description": "An encrypted storage unit for text or file metadata.",
+      "type": "object",
+      "properties": {
+        "encryptedData": {
+          "type": "string",
+          "description": "The base64 encoded encrypted payload (AES-GCM)."
+        },
+        "iv": {
+          "type": "string",
+          "description": "The base64 encoded initialization vector used for encryption."
+        },
+        "salt": {
+          "type": "string",
+          "description": "The base64 encoded salt used for key derivation."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the vault should be deleted."
+        },
+        "isFile": {
+          "type": "boolean",
+          "description": "Whether the payload represents a file or just text."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Encrypted file name if it's a file."
+        },
+        "fileType": {
+          "type": "string",
+          "description": "Encrypted file type if it's a file."
+        }
+      },
+      "required": ["encryptedData", "iv", "salt", "expiresAt"]
+    }
+  },
+  "firestore": {
+    "/vaults/{vaultId}": {
+      "schema": "Vault",
+      "description": "Collection of encrypted vaults."
+    }
+  }
+}

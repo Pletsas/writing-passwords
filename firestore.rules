@@ -1,0 +1,48 @@
+// ===============================================================
+// Writing Passwords - Security Rules
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isValidVault(data) {
+      return data.keys().hasAll(['encryptedData', 'iv', 'salt', 'expiresAt']) &&
+             data.encryptedData is string && data.encryptedData.size() < 1048576 && // 1MB limit for text
+             data.iv is string && data.iv.size() < 100 &&
+             data.salt is string && data.salt.size() < 100 &&
+             data.expiresAt is timestamp &&
+             (!('isFile' in data) || data.isFile is bool) &&
+             (!('fileName' in data) || (data.fileName is string && data.fileName.size() < 500)) &&
+             (!('fileType' in data) || (data.fileType is string && data.fileType.size() < 200));
+    }
+
+    function isNotExpired() {
+      return request.time < resource.data.expiresAt;
+    }
+
+    // ===============================================================
+    // Vaults Collection
+    // ===============================================================
+
+    match /vaults/{vaultId} {
+      // Anyone can create a vault
+      allow create: if isValidVault(request.resource.data) &&
+                       request.resource.data.expiresAt > request.time;
+
+      // Anyone with the ID can read a vault, provided it's not expired
+      allow get: if isNotExpired();
+
+      // No one can list vaults
+      allow list: if false;
+
+      // Vaults are immutable once created
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

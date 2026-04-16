@@ -1,0 +1,6 @@
+{
+  "name": "Writing Passwords",
+  "description": "A secure, zero-knowledge digital vault for sharing text and files with end-to-end encryption.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
